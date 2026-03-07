@@ -1,0 +1,61 @@
+DataModel - Recording, CompliancePolicy, ComplianceResult, 
+
+
+Json - Parser
+
+
+
+Scheduling Model: 
+1. job_id(PK) | patient_id(FK) | proposed_time | status
+
+
+Patient Model: 
+1. Patient_id (PK)| Pateint_name | p number |
+
+
+Previous Visit: 
+patient_id | Record
+
+LastCall Record: 
+recordId | PK | lastCallTime | jsonBlob
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+FastAPI backend
+
+Webhook for call provider
+
+Store transcripts in PostgreSQL
+
+RAG over patient history
+
+Decision agent with tool calling
+
+Async job processing (Celery/Redis)
+
+Admin dashboard
+
+Audit logs
+
+Cost tracking per request
+
+Confidence scoring

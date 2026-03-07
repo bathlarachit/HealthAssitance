@@ -1,0 +1,59 @@
+# Call Scheduling & TCPA Compliance Engine
+
+## Problem
+
+You're building a call scheduling system for an outbound calling platform. When a prospect asks an agent to call them back, your system needs to decide:
+
+1. **Should we schedule the call at their requested time?** (If they ask within 1-2 days)
+2. **Should we ignore their request and use our own retry schedule?** (If they ask for later)
+3. **Is this call legally compliant?** (TCPA rules)
+
+## Requirements
+
+
+
+
+### Core Logic
+
+- **Short-term requests (1-2 days)**: If the prospect specifies a time within the next 1-2 days, honor their request (if compliant)
+- **Long-term/vague requests**: If they ask for later than 2 days or are vague, ignore their preference and apply your default retry strategy
+- **TCPA Compliance**: Enforce these rules:
+  - No calls to numbers on the Do Not Call registry
+  - Calls only between 8 AM - 9 PM in prospect's timezone
+  - Max 3 callback attempts per prospect within any 7-day period
+  - Maintain consent records (prospect explicitly asked to be called back)
+
+### What You Need to Build
+
+1. **Data Model**: Design a database schema to support this system
+2. **Parse callback requests**: Extract date/time from natural language transcriptions
+3. **Check compliance**: Verify TCPA rules before scheduling
+4. **Make scheduling decisions**: Determine if/when to schedule the call
+5. **Handle retries**: Apply exponential backoff (1 day, 3 days, 7 days) for long-term requests
+
+
+
+## Test Data
+
+You have 15 JSON files with real call transcriptions. Each contains:
+- Prospect details (phone, timezone, DNC status)
+- What they said (transcription)
+- Call history
+- Expected output
+
+Use these to validate your solution.
+
+## Deliverables
+
+- Database schema/data model
+- Core implementation (parsing, compliance checking, scheduling logic)
+- Test results against provided JSON files
+- Brief explanation of your approach and any trade-offs
+
+## Time
+
+30 minutes. Use AI tools to speed up boilerplate.
+
+---
+
+**Good luck!**

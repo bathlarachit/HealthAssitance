@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Health Agent – Browser Voice Test</title>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 480px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    h1 { font-size: 1.25rem; margin-bottom: 0.5rem; }
+    p { color: #555; margin: 0 0 1rem; }
+    button {
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #0ea5e9;
+      color: white;
+    }
+    button:hover { background: #0284c7; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    #status { margin: 1rem 0; padding: 0.75rem; background: #f1f5f9; border-radius: 8px; min-height: 2.5rem; }
+    .connected { background: #dcfce7 !important; }
+    .error { background: #fee2e2 !important; color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>Health Agent – Browser Voice Test</h1>
+  <p id="intro">Join the room to talk to the voice agent locally (no phone call). Allow microphone when prompted.</p>
+  <button id="joinBtn">Join room</button>
+  <button id="leaveBtn" disabled>Leave</button>
+  <div id="status">Ready. Click &quot;Join room&quot; to start.</div>
+
+  <script>
+    (function() {
+      const Room = LivekitClient.Room;
+      const RoomEvent = LivekitClient.RoomEvent;
+      const Track = LivekitClient.Track;
+
+      let room = null;
+      const statusEl = document.getElementById('status');
+      const joinBtn = document.getElementById('joinBtn');
+      const leaveBtn = document.getElementById('leaveBtn');
+
+      function setStatus(msg, isError) {
+        statusEl.textContent = msg;
+        statusEl.classList.remove('connected', 'error');
+        if (msg.includes('Connected') || msg.includes('Speaking')) statusEl.classList.add('connected');
+        if (isError) statusEl.classList.add('error');
+      }
+
+      async function join() {
+        joinBtn.disabled = true;
+        setStatus('Getting token…');
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const patientId = params.get('patient_id');
+          const patientName = params.get('patient_name') || 'Test Patient';
+          const roomParam = params.get('room');
+          const nameParam = params.get('name') || 'Local Tester';
+
+          let url, token;
+          if (patientId) {
+            const res = await fetch(`/api/token/patient/${patientId}?patient_name=${encodeURIComponent(patientName)}`);
+            if (!res.ok) throw new Error('Failed to get token: ' + res.status);
+            const data = await res.json();
+            token = data.token;
+            url = data.url;
+          } else {
+            const res = await fetch(`/api/token?room=${encodeURIComponent(roomParam || 'local-test')}&name=${encodeURIComponent(nameParam)}`);
+            if (!res.ok) throw new Error('Failed to get token: ' + res.status);
+            const data = await res.json();
+            token = data.token;
+            url = data.url;
+          }
+          setStatus('Connecting…');
+          room = new Room();
+          room.on(RoomEvent.TrackSubscribed, (track) => {
+            if (track.kind === Track.Kind.Audio) {
+              const el = track.attach();
+              document.body.appendChild(el);
+              setStatus('Connected. You can speak now.');
+            }
+          });
+          room.on(RoomEvent.Connected, () => {
+            setStatus('Connected to room. Waiting for voice agent… (Start the voice agent in a terminal if nothing happens.)');
+          });
+          room.on(RoomEvent.Disconnected, () => {
+            setStatus('Disconnected.');
+            joinBtn.disabled = false;
+            leaveBtn.disabled = true;
+          });
+          await room.connect(url, token);
+          await room.localParticipant.setMicrophoneEnabled(true);
+          leaveBtn.disabled = false;
+        } catch (e) {
+          setStatus('Error: ' + e.message, true);
+          joinBtn.disabled = false;
+        }
+      }
+
+      function leave() {
+        if (room) {
+          room.disconnect();
+          room = null;
+        }
+        leaveBtn.disabled = true;
+      }
+
+      document.getElementById('joinBtn').addEventListener('click', join);
+      document.getElementById('leaveBtn').addEventListener('click', leave);
+
+      // When opened by Celery (schedule_call), auto-join after a short delay to mimic "patient answered"
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('auto_join') === '1') {
+        const intro = document.getElementById('intro');
+        if (intro) intro.textContent = 'Incoming call… joining in a moment. Allow microphone when prompted. Make sure the voice agent is running: python src/voice_agent/voice_agent.py dev';
+        setStatus('Incoming call… connecting… (Start voice agent in a terminal if you hear nothing.)');
+        setTimeout(join, 1500);
+      }
+    })();
+  </script>
+</body>
+</html>

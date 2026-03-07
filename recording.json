@@ -1,0 +1,41 @@
+{
+    "callId": "CALL_001",
+    "patientPhone": "+1-555-0101",
+    "patientTimezone": "IST",
+    "callTime": "2026-03-06T14:30:00Z",
+    "callType": "appointment_reminder",
+    "conversation": [
+      {
+        "speaker": "agent",
+        "text": "Hi this is calling from Dr. Johnson's office we're calling to remind you about your upcoming follow up appointment that's scheduled for next Thursday"
+      },
+      {
+        "speaker": "patient",
+        "text": "oh hey yeah i got your message um so about that appointment i'm not sure if i can make it next Thursday because i have work stuff going on"
+      },
+      {
+        "speaker": "agent",
+        "text": "i understand is there another day that would work better for you"
+      },
+      {
+        "speaker": "patient",
+        "text": "yeah so like maybe the day after that like Friday would be better but i'm not sure what time yet um my schedule is kind of crazy right now with the kids and everything so like maybe just call me back tomorrow and we can figure it out"
+      },
+      {
+        "speaker": "agent",
+        "text": "okay so you'd like me to call you back tomorrow to discuss scheduling"
+      },
+      {
+        "speaker": "patient",
+        "text": "yeah but like not in the morning because i have to take my daughter to school so maybe like around 7 to 7:30 pm would be good actually wait no that won't work either because i have a dentist appointment at 10 so maybe like 11 30 or noon would be better"
+      },
+      {
+        "speaker": "agent",
+        "text": "so around 8:15 pm IST tomorrow works for you"
+      },
+      {
+        "speaker": "patient",
+        "text": "yeah that should work but honestly if that doesn't work out just try me on March 7 instead like anytime after 8:15 pm IST"
+      }
+    ]
+  }

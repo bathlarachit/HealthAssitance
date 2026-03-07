@@ -1,0 +1,15 @@
+1. In one terminal: docker compose up -d redis
+
+2. Celery worker:
+   celery -A src.scheduling.celery_app worker --loglevel=info
+
+3. Browser app (so the “call” page and token API are served):
+   uvicorn src.voice_agent.browser_app:app --reload --host 0.0.0.0 --port 8000
+
+4. Voice agent (required for the browser to hear/talk — start this before triggering a call):
+   python src/voice_agent/voice_agent.py dev
+   Run from project root. Needs LIVEKIT_API_KEY, LIVEKIT_API_SECRET, LIVEKIT_URL, GROQ_API_KEY, DEEPGRAM_API_KEY in .env.
+   When the browser joins, you should see “[Voice agent] Dispatched to room…” in this terminal.
+
+5. Trigger a scheduled call (optional):
+   python src/main.py
